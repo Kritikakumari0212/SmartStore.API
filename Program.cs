@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
-
+using SmartStore.API.Middleware;
 using SmartStore.API.Data;
 using SmartStore.API.Interfaces;
 using SmartStore.API.Repositories;
@@ -29,6 +29,8 @@ builder.Services.AddScoped<IStoreRepository, StoreRepository>();
 builder.Services.AddScoped<IStoreService, StoreService>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
+builder.Services.AddScoped<IInventoryService, InventoryService>();
 
 // 4. JWT Authentication
 builder.Services.AddAuthentication(options =>
@@ -86,8 +88,10 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
-
 // 7. Middleware Pipeline
+// Global Exception Handling
+app.UseMiddleware<GlobalExceptionMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

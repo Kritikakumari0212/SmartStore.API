@@ -21,6 +21,10 @@ namespace SmartStore.API.Data
 
         public DbSet<Product> Products { get; set; }
 
+        public DbSet<Inventory> Inventories { get; set; }
+
+        public DbSet<InventoryPagedResult> InventoryPagedResults { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -74,6 +78,26 @@ namespace SmartStore.API.Data
             modelBuilder.Entity<Product>()
                 .Property(p => p.Price)
                 .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Inventory>().ToTable("Kritika_Inventory");
+
+            modelBuilder.Entity<Inventory>()
+                .HasKey(i => i.InventoryId);
+
+            modelBuilder.Entity<Inventory>()
+                .HasIndex(i => new { i.StoreId, i.ProductId })
+                .IsUnique();
+            modelBuilder.Entity<Inventory>()
+                .HasOne<Store>()
+                .WithMany()
+                .HasForeignKey(i => i.StoreId);
+
+            modelBuilder.Entity<Inventory>()
+                .HasOne<Product>()
+                .WithMany()
+                .HasForeignKey(i => i.ProductId);
+            modelBuilder.Entity<InventoryPagedResult>().HasNoKey();
         }
+
     }
 }
