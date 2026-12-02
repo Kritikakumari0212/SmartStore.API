@@ -31,6 +31,11 @@ builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddScoped<IPOSBillingRepository, POSBillingRepository>();
+builder.Services.AddScoped<IPOSBillingService, POSBillingService>();
+builder.Services.AddScoped<IStoreManagerRepository, StoreManagerRepository>();
+builder.Services.AddScoped<IStoreManagerService, StoreManagerService>();
+builder.Services.AddScoped<StoreAuthorizationService>();
 
 // 4. JWT Authentication
 builder.Services.AddAuthentication(options =>

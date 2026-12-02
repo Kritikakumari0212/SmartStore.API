@@ -17,48 +17,50 @@ namespace SmartStore.API.Repositories
         public async Task<List<Store>> GetAllAsync()
         {
             return await _context.Stores
-                .FromSqlRaw("EXEC Kritika_Store_GetAll")
+                .AsNoTracking()
                 .ToListAsync();
         }
 
         public async Task<Store?> GetByIdAsync(int id)
         {
-            var stores = await _context.Stores
-                .FromSqlInterpolated(
-                    $"EXEC Kritika_Store_GetById @StoreId={id}"
-                )
-                .ToListAsync();
-
-            return stores.FirstOrDefault();
+            return await _context.Stores
+                .AsNoTracking()
+                .FirstOrDefaultAsync(store => store.StoreId == id);
         }
 
         public async Task AddAsync(Store store)
         {
-            await _context.Database.ExecuteSqlInterpolatedAsync(
-                $@"EXEC Kritika_Store_Insert
-                    @StoreName={store.StoreName},
-                    @Address={store.Address},
-                    @Phone={store.Phone}"
-            );
+            await _context.Stores.AddAsync(store);
+            await _context.SaveChangesAsync();
         }
 
         public async Task UpdateAsync(Store store)
         {
-            await _context.Database.ExecuteSqlInterpolatedAsync(
-                $@"EXEC Kritika_Store_Update
-                    @StoreId={store.StoreId},
-                    @StoreName={store.StoreName},
-                    @Address={store.Address},
-                    @Phone={store.Phone},
-                    @IsActive={store.IsActive}"
-            );
+            var existingStore = await _context.Stores
+                .FirstOrDefaultAsync(existing => existing.StoreId == store.StoreId);
+
+            if (existingStore == null)
+                return;
+
+            existingStore.StoreName = store.StoreName;
+            existingStore.Address = store.Address;
+            existingStore.Phone = store.Phone;
+            existingStore.IsActive = store.IsActive;
+
+            _context.Stores.Update(existingStore);
+            await _context.SaveChangesAsync();
         }
 
         public async Task DeactivateAsync(int id)
         {
-            await _context.Database.ExecuteSqlInterpolatedAsync(
-                $"EXEC Kritika_Store_Deactivate @StoreId={id}"
-            );
+            var store = await _context.Stores
+                .FirstOrDefaultAsync(existing => existing.StoreId == id);
+
+            if (store == null)
+                return;
+
+            store.IsActive = false;
+            await _context.SaveChangesAsync();
         }
     }
 }

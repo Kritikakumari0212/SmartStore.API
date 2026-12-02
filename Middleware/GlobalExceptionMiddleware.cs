@@ -21,21 +21,17 @@ namespace SmartStore.API.Middleware
         {
             try
             {
-
                 await _next(context);
             }
             catch (Exception ex)
             {
-                // Exception ko server logs mein record karo
                 _logger.LogError(ex, "An unexpected error occurred.");
 
                 if (context.Response.HasStarted)
                     throw;
 
                 context.Response.Clear();
-
                 context.Response.ContentType = "application/json";
-
 
                 var statusCode = ex switch
                 {
@@ -48,12 +44,27 @@ namespace SmartStore.API.Middleware
                     InvalidOperationException =>
                         StatusCodes.Status409Conflict,
 
+                    // Existing Inventory SQL errors
                     SqlException sqlEx when sqlEx.Number == 50001 =>
                         StatusCodes.Status400BadRequest,
 
                     SqlException sqlEx when sqlEx.Number == 50002 =>
                         StatusCodes.Status409Conflict,
 
+                    // POS Checkout SQL errors
+                    SqlException sqlEx when sqlEx.Number == 51001 ||
+                                            sqlEx.Number == 51002 ||
+                                            sqlEx.Number == 51004 ||
+                                            sqlEx.Number == 51005 =>
+                        StatusCodes.Status400BadRequest,
+
+                    SqlException sqlEx when sqlEx.Number == 51003 =>
+                        StatusCodes.Status404NotFound,
+
+                    SqlException sqlEx when sqlEx.Number == 51006 =>
+                        StatusCodes.Status409Conflict,
+
+                    // Duplicate records
                     SqlException sqlEx when sqlEx.Number == 2601 ||
                                             sqlEx.Number == 2627 =>
                         StatusCodes.Status409Conflict,
@@ -61,14 +72,14 @@ namespace SmartStore.API.Middleware
                     _ => StatusCodes.Status500InternalServerError
                 };
 
-
                 context.Response.StatusCode = statusCode;
-
 
                 var message = ex switch
                 {
-                    SqlException sqlEx when sqlEx.Number == 50001 ||
-                                            sqlEx.Number == 50002 =>
+                    SqlException sqlEx when
+                        (sqlEx.Number >= 51001 && sqlEx.Number <= 51006) ||
+                        sqlEx.Number == 50001 ||
+                        sqlEx.Number == 50002 =>
                         sqlEx.Message,
 
                     SqlException sqlEx when sqlEx.Number == 2601 ||
@@ -80,7 +91,6 @@ namespace SmartStore.API.Middleware
 
                     _ => ex.Message
                 };
-
 
                 var response = new
                 {

@@ -17,52 +17,52 @@ namespace SmartStore.API.Repositories
         public async Task<List<Product>> GetAllAsync()
         {
             return await _context.Products
-                .FromSqlRaw("EXEC Kritika_Product_GetAll")
+                .AsNoTracking()
                 .ToListAsync();
         }
 
         public async Task<Product?> GetByIdAsync(int id)
         {
-            var products = await _context.Products
-                .FromSqlInterpolated(
-                    $"EXEC Kritika_Product_GetById @ProductId={id}"
-                )
-                .ToListAsync();
-
-            return products.FirstOrDefault();
+            return await _context.Products
+                .AsNoTracking()
+                .FirstOrDefaultAsync(product => product.ProductId == id);
         }
 
         public async Task AddAsync(Product product)
         {
-            await _context.Database.ExecuteSqlInterpolatedAsync(
-                $@"EXEC Kritika_Product_Insert
-                    @ProductName={product.ProductName},
-                    @Description={product.Description},
-                    @Category={product.Category},
-                    @Price={product.Price},
-                    @ImageUrl={product.ImageUrl}"
-            );
+            await _context.Products.AddAsync(product);
+            await _context.SaveChangesAsync();
         }
 
         public async Task UpdateAsync(Product product)
         {
-            await _context.Database.ExecuteSqlInterpolatedAsync(
-                $@"EXEC Kritika_Product_Update
-                    @ProductId={product.ProductId},
-                    @ProductName={product.ProductName},
-                    @Description={product.Description},
-                    @Category={product.Category},
-                    @Price={product.Price},
-                    @ImageUrl={product.ImageUrl},
-                    @IsActive={product.IsActive}"
-            );
+            var existingProduct = await _context.Products
+                .FirstOrDefaultAsync(existing => existing.ProductId == product.ProductId);
+
+            if (existingProduct == null)
+                return;
+
+            existingProduct.ProductName = product.ProductName;
+            existingProduct.Description = product.Description;
+            existingProduct.Category = product.Category;
+            existingProduct.Price = product.Price;
+            existingProduct.ImageUrl = product.ImageUrl;
+            existingProduct.IsActive = product.IsActive;
+
+            _context.Products.Update(existingProduct);
+            await _context.SaveChangesAsync();
         }
 
         public async Task DeactivateAsync(int id)
         {
-            await _context.Database.ExecuteSqlInterpolatedAsync(
-                $"EXEC Kritika_Product_Deactivate @ProductId={id}"
-            );
+            var product = await _context.Products
+                .FirstOrDefaultAsync(existing => existing.ProductId == id);
+
+            if (product == null)
+                return;
+
+            product.IsActive = false;
+            await _context.SaveChangesAsync();
         }
     }
 }

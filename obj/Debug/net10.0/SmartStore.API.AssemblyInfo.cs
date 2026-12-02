@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SmartStore.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2a46ace328e33c662e85f946ffbc84ff3b81ab45")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+870217e03a89a3fc14030df370a3f4cc2c3322fa")]
 [assembly: System.Reflection.AssemblyProductAttribute("SmartStore.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SmartStore.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

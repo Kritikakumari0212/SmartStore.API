@@ -52,6 +52,34 @@ namespace SmartStore.API.Services
 
             return "Registration successful.";
         }
+        public async Task<string> CreateManagerAsync(CreateManagerDto dto)
+        {
+            var existingUser =
+                await _repository.GetUserByEmailAsync(dto.Email);
+
+            if (existingUser != null)
+            {
+                return "Email already registered.";
+            }
+
+            var manager = new User
+            {
+                FullName = dto.FullName,
+                Email = dto.Email,
+                RoleId = 2, // Store Manager
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            manager.PasswordHash = _passwordHasher.HashPassword(
+                manager,
+                dto.Password
+            );
+
+            await _repository.AddUserAsync(manager);
+
+            return "Store Manager created successfully.";
+        }
 
         public async Task<AuthResponseDto?> LoginAsync(LoginDto dto)
         {

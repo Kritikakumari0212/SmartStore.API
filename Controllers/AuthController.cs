@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SmartStore.API.Interfaces;
 using SmartStore.API.Models.DTOs;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SmartStore.API.Controllers
 {
@@ -42,6 +43,19 @@ namespace SmartStore.API.Controllers
             }
 
             return Ok(result);
+        }
+        [HttpPost("create-manager")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> CreateManager(CreateManagerDto dto)
+        {
+            var result = await _authService.CreateManagerAsync(dto);
+
+            if (result == "Email already registered.")
+            {
+                return BadRequest(new { message = result });
+            }
+
+            return Ok(new { message = result });
         }
     }
 }

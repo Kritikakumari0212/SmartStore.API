@@ -1,6 +1,90 @@
 @SmartStore.API_HostAddress = http://localhost:5129
 
-GET {{SmartStore.API_HostAddress}}/weatherforecast/
+@accessToken = replace-with-jwt
+@storeId = 1
+@cartId = 1
+@productId = 1
+@billId = 1
+
+### Create a cart
+POST {{SmartStore.API_HostAddress}}/api/POSBilling/stores/{{storeId}}/cart
+Authorization: Bearer {{accessToken}}
 Accept: application/json
 
 ###
+
+### Get the active cart for a store
+GET {{SmartStore.API_HostAddress}}/api/POSBilling/stores/{{storeId}}/cart
+Authorization: Bearer {{accessToken}}
+
+###
+
+### Get a cart
+GET {{SmartStore.API_HostAddress}}/api/POSBilling/carts/{{cartId}}
+Authorization: Bearer {{accessToken}}
+
+###
+
+### Add a product to a cart
+POST {{SmartStore.API_HostAddress}}/api/POSBilling/carts/{{cartId}}/items
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "productId": {{productId}},
+  "quantity": 1
+}
+
+###
+
+### Change a cart item quantity
+PUT {{SmartStore.API_HostAddress}}/api/POSBilling/carts/{{cartId}}/items/{{productId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "quantity": 2
+}
+
+###
+
+### Remove a cart item
+DELETE {{SmartStore.API_HostAddress}}/api/POSBilling/carts/{{cartId}}/items/{{productId}}
+Authorization: Bearer {{accessToken}}
+
+###
+
+### Delete a cart
+DELETE {{SmartStore.API_HostAddress}}/api/POSBilling/carts/{{cartId}}
+Authorization: Bearer {{accessToken}}
+
+###
+
+### Checkout
+POST {{SmartStore.API_HostAddress}}/api/POSBilling/carts/{{cartId}}/checkout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "paymentMethod": "Cash",
+  "taxAmount": 0,
+  "discountAmount": 0
+}
+
+###
+
+### Get billing history for a store
+GET {{SmartStore.API_HostAddress}}/api/POSBilling/history?storeId={{storeId}}
+Authorization: Bearer {{accessToken}}
+
+###
+
+### Get billing history across all stores (Admin)
+GET {{SmartStore.API_HostAddress}}/api/POSBilling/history
+Authorization: Bearer {{accessToken}}
+
+###
+
+### Get invoice details
+GET {{SmartStore.API_HostAddress}}/api/POSBilling/invoices/{{billId}}
+Authorization: Bearer {{accessToken}}

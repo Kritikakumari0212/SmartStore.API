@@ -214,3 +214,4 @@ D:\SmartStoreManagement\SmartStore.API\bin\Debug\net10.0\zh-Hans\Microsoft.CodeA
 D:\SmartStoreManagement\SmartStore.API\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 D:\SmartStoreManagement\SmartStore.API\bin\Debug\net10.0\runtimes\win\lib\net9.0\System.Windows.Extensions.dll
 D:\SmartStoreManagement\SmartStore.API\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+D:\SmartStoreManagement\SmartStore.API\obj\Debug\net10.0\SmartStore.API.sourcelink.json
